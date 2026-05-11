@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Simple Present Tense</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: #1a1a18;
+  }
+
+  .app { width: 100%; max-width: 600px; }
+
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight: 700;
+    color: #1a1a18; letter-spacing: -0.5px;
+  }
+  .header p { font-size: 13px; color: #888780; margin-top: 4px; }
+
+  .progress-bar {
+    width: 100%; height: 4px;
+    background: #D3D1C7; border-radius: 2px;
+    margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: #534AB7;
+    border-radius: 2px; transition: width 0.4s ease;
+  }
+
+  .scene-tabs {
+    display: flex; gap: 6px;
+    justify-content: center; margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    padding: 5px 14px; border-radius: 20px;
+    border: 0.5px solid #B4B2A9;
+    background: transparent; color: #5F5E5A; cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #EEEDFE; color: #534AB7;
+    border-color: #AFA9EC; font-weight: 500;
+  }
+
+  .card-scene {
+    perspective: 900px;
+    margin: 0 auto 1.25rem;
+    height: 270px; cursor: pointer;
+  }
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative; transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 16px; padding: 1.5rem;
+    border: 0.5px solid #D3D1C7; background: #ffffff;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card-back { transform: rotateY(180deg); background: #F1EFE8; }
+
+  .card-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px; width: fit-content;
+  }
+  .tag-affirmative { background: #E1F5EE; color: #0F6E56; }
+  .tag-negative    { background: #FAECE7; color: #993C1D; }
+  .tag-question    { background: #E6F1FB; color: #185FA5; }
+
+  .card-center {
+    text-align: center; flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .emoji-icon { font-size: 44px; line-height: 1; margin-bottom: 4px; }
+  .card-situation { font-size: 13px; color: #5F5E5A; text-align: center; }
+  .card-hint { font-size: 12px; color: #888780; text-align: center; }
+
+  .card-english {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px; font-weight: 700;
+    color: #1a1a18; text-align: center; line-height: 1.35;
+  }
+  .card-english .highlight {
+    color: #534AB7;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .card-ipa { font-size: 13px; color: #888780; font-style: italic; }
+  .card-translation { font-size: 14px; color: #5F5E5A; text-align: center; }
+
+  .card-rule-box {
+    background: #ffffff; border: 0.5px solid #D3D1C7;
+    border-radius: 10px; padding: 10px 14px;
+    margin-top: 8px; width: 100%;
+  }
+  .rule-label {
+    font-size: 11px; font-weight: 500; color: #888780;
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .rule-formula { font-family: monospace; font-size: 13px; color: #534AB7; }
+
+  .card-footer { display: flex; justify-content: space-between; align-items: center; }
+  .flip-hint    { font-size: 11px; color: #B4B2A9; }
+  .counter-badge { font-size: 11px; color: #B4B2A9; }
+
+  .controls {
+    display: flex; align-items: center;
+    justify-content: center; gap: 10px;
+    margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 13px;
+    padding: 8px 18px; border-radius: 8px;
+    border: 0.5px solid #B4B2A9; background: transparent;
+    color: #1a1a18; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .ctrl-btn:hover  { background: #F1EFE8; }
+  .ctrl-btn:active { transform: scale(0.97); }
+  .ctrl-btn.primary { background: #534AB7; color: #fff; border-color: #534AB7; }
+  .ctrl-btn.primary:hover { background: #3C3489; }
+
+  .audio-visual {
+    display: flex; align-items: center; gap: 8px;
+    background: #F1EFE8; border: 0.5px solid #D3D1C7;
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 1.25rem;
+  }
+  .wave-bars { display: flex; align-items: center; gap: 3px; height: 24px; }
+  .wave-bar { width: 3px; background: #534AB7; border-radius: 2px; transition: height 0.1s; }
+
+  @keyframes waveAnim {
+    from { opacity: 0.4; transform: scaleY(0.4); }
+    to   { opacity: 1;   transform: scaleY(1);   }
+  }
+  .wave-bar.playing { animation: waveAnim 0.6s ease-in-out infinite alternate; }
+  .wave-bar:nth-child(2) { animation-delay: 0.08s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.16s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.24s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.32s; }
+
+  .audio-label { font-size: 12px; color: #5F5E5A; flex: 1; }
+  .audio-btn {
+    font-family: 'DM Sans', sans-serif; font-size: 12px;
+    padding: 5px 12px; border-radius: 6px;
+    border: 0.5px solid #B4B2A9; background: #ffffff;
+    color: #1a1a18; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .audio-btn:hover { background: #F1EFE8; }
+
+  .mini-ref { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ref-card {
+    background: #F1EFE8; border: 0.5px solid #D3D1C7;
+    border-radius: 10px; padding: 10px; text-align: center;
+  }
+  .ref-title {
+    font-size: 10px; font-weight: 500; color: #5F5E5A;
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .ref-formula { font-family: monospace; font-size: 11px; color: #1a1a18; line-height: 1.6; }
+  .ref-formula span { color: #534AB7; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>Simple Present Tense</h1>
+    <p>Klik kartu untuk membalik &bull; Dengarkan pengucapan</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:10%"></div>
+  </div>
+
+  <div class="scene-tabs">
+    <button class="tab-btn active" onclick="switchCategory('all',this)">Semua</button>
+    <button class="tab-btn" onclick="switchCategory('affirmative',this)">Positif (+)</button>
+    <button class="tab-btn" onclick="switchCategory('negative',this)">Negatif (&minus;)</button>
+    <button class="tab-btn" onclick="switchCategory('question',this)">Pertanyaan (?)</button>
+  </div>
+
+  <div class="card-scene" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+
+      <div class="card-face" id="cardFront">
+        <div><span class="card-tag" id="cardTag"></span></div>
+        <div class="card-center">
+          <div class="emoji-icon" id="cardEmoji"></div>
+          <div class="card-situation" id="cardSituation"></div>
+          <div class="card-hint" id="cardHint">Klik untuk melihat kalimat &rarr;</div>
+        </div>
+        <div class="card-footer">
+          <span class="flip-hint">Klik untuk balik kartu</span>
+          <span class="counter-badge" id="counterBadge"></span>
+        </div>
+      </div>
+
+      <div class="card-face card-back">
+        <div><span class="card-tag" id="cardTagBack"></span></div>
+        <div class="card-center" style="gap:6px">
+          <div class="card-english" id="cardEnglish"></div>
+          <div class="card-ipa" id="cardIPA"></div>
+          <div class="card-translation" id="cardTranslation"></div>
+          <div class="card-rule-box">
+            <div class="rule-label">Pola kalimat</div>
+            <div class="rule-formula" id="cardFormula"></div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="flip-hint">Klik untuk balik kembali</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="audio-visual">
+    <div class="wave-bars">
+      <div class="wave-bar" style="height:12px" id="wb1"></div>
+      <div class="wave-bar" style="height:20px" id="wb2"></div>
+      <div class="wave-bar" style="height:16px" id="wb3"></div>
+      <div class="wave-bar" style="height:22px" id="wb4"></div>
+      <div class="wave-bar" style="height:10px" id="wb5"></div>
+    </div>
+    <span class="audio-label" id="audioLabel">Tekan tombol untuk mendengar pengucapan</span>
+    <button class="audio-btn" onclick="speakCard()">
+      <i class="ti ti-volume"></i> Dengar
+    </button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="prevCard()">
+      <i class="ti ti-arrow-left"></i> Sebelumnya
+    </button>
+    <button class="ctrl-btn primary" onclick="nextCard()">
+      Berikutnya <i class="ti ti-arrow-right"></i>
+    </button>
+    <button class="ctrl-btn" onclick="shuffleCards()">
+      <i class="ti ti-refresh"></i> Acak
+    </button>
+  </div>
+
+  <div class="mini-ref">
+    <div class="ref-card">
+      <div class="ref-title">Positif</div>
+      <div class="ref-formula">S + <span>V1</span><br>S + <span>is/am/are</span></div>
+    </div>
+    <div class="ref-card">
+      <div class="ref-title">Negatif</div>
+      <div class="ref-formula">S + <span>do/does</span><br>+ not + V1</div>
+    </div>
+    <div class="ref-card">
+      <div class="ref-title">Pertanyaan</div>
+      <div class="ref-formula"><span>Do/Does</span> + S<br>+ V1 + ?</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const allCards = [
+  {
+    cat: 'affirmative', emoji: '🌅',
+    situation: 'Kebiasaan sehari-hari', hint: 'Tentang rutinitas pagi',
+    english: 'She <span class="highlight">wakes up</span> at 6 AM every day.',
+    ipa: '/ʃiː weɪks ʌp æt sɪks eɪ.ɛm ˈɛvri deɪ/',
+    translation: 'Dia bangun jam 6 pagi setiap hari.',
+    formula: 'She (S) + wakes up (V-s) + at 6 AM',
+    speak: 'She wakes up at 6 AM every day.',
+    tag: 'Kalimat Positif', tagClass: 'tag-affirmative'
+  },
+  {
+    cat: 'affirmative', emoji: '☕',
+    situation: 'Fakta tentang seseorang', hint: 'Sesuatu yang selalu dilakukan',
+    english: 'He <span class="highlight">drinks</span> coffee every morning.',
+    ipa: '/hiː drɪŋks ˈkɒfi ˈɛvri ˈmɔːnɪŋ/',
+    translation: 'Dia minum kopi setiap pagi.',
+    formula: 'He (S) + drinks (V-s) + coffee + every morning',
+    speak: 'He drinks coffee every morning.',
+    tag: 'Kalimat Positif', tagClass: 'tag-affirmative'
+  },
+  {
+    cat: 'affirmative', emoji: '🐦',
+    situation: 'Fakta ilmiah / alam', hint: 'Tentang burung',
+    english: 'Birds <span class="highlight">fly</span> south in winter.',
+    ipa: '/bɜːrdz flaɪ saʊθ ɪn ˈwɪntər/',
+    translation: 'Burung terbang ke selatan di musim dingin.',
+    formula: 'Birds (S) + fly (V1) + south + in winter',
+    speak: 'Birds fly south in winter.',
+    tag: 'Kalimat Positif', tagClass: 'tag-affirmative'
+  },
+  {
+    cat: 'affirmative', emoji: '📚',
+    situation: 'Kegiatan rutin siswa', hint: 'Tentang belajar',
+    english: 'They <span class="highlight">study</span> English every week.',
+    ipa: '/ðeɪ ˈstʌdi ˈɪŋɡlɪʃ ˈɛvri wiːk/',
+    translation: 'Mereka belajar bahasa Inggris setiap minggu.',
+    formula: 'They (S) + study (V1) + English + every week',
+    speak: 'They study English every week.',
+    tag: 'Kalimat Positif', tagClass: 'tag-affirmative'
+  },
+  {
+    cat: 'negative', emoji: '🚫',
+    situation: 'Menyatakan sesuatu tidak dilakukan', hint: 'Tentang kebiasaan makan',
+    english: 'She <span class="highlight">does not eat</span> meat.',
+    ipa: '/ʃiː dʌz nɒt iːt miːt/',
+    translation: 'Dia tidak makan daging.',
+    formula: 'She (S) + does not (aux) + eat (V1) + meat',
+    speak: 'She does not eat meat.',
+    tag: 'Kalimat Negatif', tagClass: 'tag-negative'
+  },
+  {
+    cat: 'negative', emoji: '🌧️',
+    situation: 'Fakta tentang cuaca/tempat', hint: 'Tentang kondisi iklim',
+    english: 'It <span class="highlight">doesn\'t rain</span> much in the desert.',
+    ipa: '/ɪt ˈdʌznt reɪn mʌtʃ ɪn ðə ˈdɛzərt/',
+    translation: 'Hujan tidak banyak turun di gurun.',
+    formula: 'It (S) + doesn\'t (aux) + rain (V1) + in the desert',
+    speak: 'It doesn\'t rain much in the desert.',
+    tag: 'Kalimat Negatif', tagClass: 'tag-negative'
+  },
+  {
+    cat: 'negative', emoji: '🎮',
+    situation: 'Tentang larangan / ketidakbiasaan', hint: 'Tentang bermain game',
+    english: 'We <span class="highlight">do not play</span> games on weekdays.',
+    ipa: '/wiː duː nɒt pleɪ ɡeɪmz ɒn ˈwiːkdeɪz/',
+    translation: 'Kami tidak bermain game di hari kerja.',
+    formula: 'We (S) + do not (aux) + play (V1) + on weekdays',
+    speak: 'We do not play games on weekdays.',
+    tag: 'Kalimat Negatif', tagClass: 'tag-negative'
+  },
+  {
+    cat: 'question', emoji: '❓',
+    situation: 'Bertanya tentang kebiasaan', hint: 'Pertanyaan ya/tidak',
+    english: '<span class="highlight">Do</span> you like spicy food?',
+    ipa: '/duː juː laɪk ˈspaɪsi fuːd/',
+    translation: 'Apakah kamu suka makanan pedas?',
+    formula: 'Do (aux) + you (S) + like (V1) + spicy food?',
+    speak: 'Do you like spicy food?',
+    tag: 'Kalimat Tanya', tagClass: 'tag-question'
+  },
+  {
+    cat: 'question', emoji: '🕐',
+    situation: 'Bertanya tentang jadwal / rutinitas', hint: 'Menggunakan does untuk he/she/it',
+    english: '<span class="highlight">Does</span> she go to school by bus?',
+    ipa: '/dʌz ʃiː ɡoʊ tə skuːl baɪ bʌs/',
+    translation: 'Apakah dia pergi ke sekolah naik bus?',
+    formula: 'Does (aux) + she (S) + go (V1) + by bus?',
+    speak: 'Does she go to school by bus?',
+    tag: 'Kalimat Tanya', tagClass: 'tag-question'
+  },
+  {
+    cat: 'question', emoji: '🏃',
+    situation: 'Bertanya tentang aktivitas', hint: 'Pertanyaan dengan they',
+    english: '<span class="highlight">Do</span> they exercise every morning?',
+    ipa: '/duː ðeɪ ˈɛksərsaɪz ˈɛvri ˈmɔːrnɪŋ/',
+    translation: 'Apakah mereka berolahraga setiap pagi?',
+    formula: 'Do (aux) + they (S) + exercise (V1) + every morning?',
+    speak: 'Do they exercise every morning?',
+    tag: 'Kalimat Tanya', tagClass: 'tag-question'
+  },
+];
+
+let currentCards = [...allCards];
+let currentIndex = 0;
+let isFlipped = false;
+
+function render() {
+  const card = currentCards[currentIndex];
+  if (!card) return;
+  document.getElementById('cardTag').className       = 'card-tag ' + card.tagClass;
+  document.getElementById('cardTag').textContent     = card.tag;
+  document.getElementById('cardTagBack').className   = 'card-tag ' + card.tagClass;
+  document.getElementById('cardTagBack').textContent = card.tag;
+  document.getElementById('cardEmoji').textContent   = card.emoji;
+  document.getElementById('cardSituation').textContent = card.situation;
+  document.getElementById('cardHint').textContent    = card.hint;
+  document.getElementById('cardEnglish').innerHTML   = card.english;
+  document.getElementById('cardIPA').textContent     = card.ipa;
+  document.getElementById('cardTranslation').textContent = card.translation;
+  document.getElementById('cardFormula').textContent = card.formula;
+  document.getElementById('counterBadge').textContent = (currentIndex + 1) + ' / ' + currentCards.length;
+  document.getElementById('audioLabel').textContent  = card.speak;
+  const pct = Math.round(((currentIndex + 1) / currentCards.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+  if (isFlipped) speakCard();
+}
+
+function nextCard() {
+  isFlipped = false;
+  currentIndex = (currentIndex + 1) % currentCards.length;
+  setTimeout(render, 50);
+}
+
+function prevCard() {
+  isFlipped = false;
+  currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+  setTimeout(render, 50);
+}
+
+function shuffleCards() {
+  for (let i = currentCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+  }
+  currentIndex = 0;
+  isFlipped = false;
+  render();
+}
+
+function switchCategory(cat, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentCards = cat === 'all' ? [...allCards] : allCards.filter(c => c.cat === cat);
+  currentIndex = 0;
+  isFlipped = false;
+  render();
+}
+
+function speakCard() {
+  const card = currentCards[currentIndex];
+  if (!card || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(card.speak);
+  utt.lang = 'en-US'; utt.rate = 0.88; utt.pitch = 1;
+  const bars = [1,2,3,4,5].map(i => document.getElementById('wb'+i));
+  utt.onstart = () => bars.forEach(b => b && b.classList.add('playing'));
+  utt.onend   = () => bars.forEach(b => b && b.classList.remove('playing'));
+  speechSynthesis.speak(utt);
+}
+
+render();
+</script>
+</body>
+</html>
